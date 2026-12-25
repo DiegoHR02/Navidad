@@ -1,0 +1,146 @@
+[
+  {
+    "id": 1,
+    "roman": "I",
+    "module": "liang2011",
+    "shortName": "Lirio",
+    "title": "El Despertar del Lirio",
+    "species": "Lilium casablanca",
+    "phenomenon": "Apertura por crecimiento marginal longitudinal",
+    "citation": "Liang & Mahadevan (2011), PNAS 108(14): 5516–5521",
+    "accentColor": "#f4e7c5",
+    "sealColor": "#c99a45",
+    "treePosition": { "y": 4.45, "angle": 0.35, "radius": 1.18 },
+    "letterGreeting": "Querida Sofía,",
+    "letterBody": [
+      "En el silencio del invierno, un capullo de lirio guarda toda su luz doblada hacia adentro. Durante días parece quieto, pero en sus bordes ocurre una revolución discreta: sus márgenes crecen casi cinco veces más que su nervio central, hasta que la tensión acumulada invierte su curvatura y la flor se abre en un gesto luminoso.",
+      "Que esta Navidad te regale la misma gracia serena del Lilium casablanca: crecer desde los bordes hacia afuera, transformar cada pequeña tensión en belleza y desplegar con valentía todo lo nuevo que el año próximo trae para ti."
+    ],
+    "letterClosing": "Con todo mi cariño esta Navidad.",
+    "equations": [
+      { "label": "Crecimiento marginal", "latex": "\\varepsilon_{xx}^g(y) = g\\left(\\frac{y}{b}\\right)^n + e^{-(b-|y|)/\\ell}" },
+      { "label": "Acoplamiento FvK", "latex": "\\bar{\\kappa}_x\\bar{\\kappa}_y - \\bar{\\kappa}_{x0}\\bar{\\kappa}_{y0} = -\\beta - \\beta_g" },
+      { "label": "Umbral crítico (m=1)", "latex": "\\beta_g^* = (1-\\nu) + \\tfrac{1}{4}(1-\\nu)(3+\\nu)\\bar{\\kappa}_0^2" }
+    ]
+  },
+  {
+    "id": 2,
+    "roman": "II",
+    "module": "benamar2012_neg",
+    "shortName": "Surfinia",
+    "title": "Trompeta Hiperbólica de Invierno",
+    "species": "Petunia / Surfinia (K_G < 0)",
+    "phenomenon": "Pseudoesfera de curvatura gaussiana negativa constante",
+    "citation": "Ben Amar, Müller & Trejo (2012), New J. Phys. 14: 085014",
+    "accentColor": "#e07be0",
+    "sealColor": "#9d3ba6",
+    "treePosition": { "y": 3.55, "angle": 1.55, "radius": 1.58 },
+    "letterGreeting": "Querida Sofía,",
+    "letterBody": [
+      "La geometría hiperbólica parece existir solo en los sueños de los matemáticos, pero la surfinia la teje en terciopelo púrpura cada primavera. Su corola obedece una curvatura gaussiana negativa constante hasta rozar una frontera imposible —la cúspide de Hilbert— y justo antes de quebrarse, elige rizarse con delicadeza en cinco ondas.",
+      "Deseo que en tus días siempre haya ese mismo espacio generoso para florecer más allá de los límites rígidos, y que cada curva inesperada del camino se convierta en un borde lleno de música y color."
+    ],
+    "letterClosing": "Que tu noche esté llena de calidez y asombro.",
+    "equations": [
+      { "label": "Perfil pseudoesférico", "latex": "\\tilde{\\rho}(\\tilde{s}) = \\tilde{\\rho}_0\\cosh\\tilde{s} + \\cos\\alpha\\,\\sinh\\tilde{s}" },
+      { "label": "Cúspide circular", "latex": "\\tilde{\\rho}_c = \\sqrt{\\tilde{\\rho}_0^2 + \\sin^2\\alpha},\\quad \\tilde{s}_c = \\operatorname{arcsinh}(\\tilde{\\rho}_0^{-1})" },
+      { "label": "Energía isométrica", "latex": "E_B = \\iint \\sqrt{g}\\left(\\tfrac{\\kappa}{2}K^2 + \\bar{\\kappa}K_{\\mathrm{G}}\\right)du\\,ds" }
+    ]
+  },
+  {
+    "id": 3,
+    "roman": "III",
+    "module": "benamar2012_pos",
+    "shortName": "Brugmansia",
+    "title": "Campana Dorada de Ángel",
+    "species": "Brugmansia (K_G > 0)",
+    "phenomenon": "Lóbulos esféricos unidos por nervaduras óptimas",
+    "citation": "Ben Amar, Müller & Trejo (2012), New J. Phys. 14: 085014",
+    "accentColor": "#f7c97e",
+    "sealColor": "#c97a2b",
+    "treePosition": { "y": 2.75, "angle": 2.68, "radius": 1.92 },
+    "letterGreeting": "Querida Sofía,",
+    "letterBody": [
+      "Como las campanas que anuncian la Nochebuena, la Brugmansia cuelga hacia la tierra sostenida por cinco nervaduras firmes. Cuando una flor intenta curvarse con geometría esférica positiva, la física le muestra que cinco costillas equilibran a la perfección la fuerza del sostén y la suavidad del pétalo.",
+      "Que en esta temporada nunca te falten pilares cálidos —personas, risas y abrazos— que sostengan tus sueños con ligereza y hagan resonar alegría en cada rincón de tu vida."
+    ],
+    "letterClosing": "Felices fiestas y un abrazo inmenso.",
+    "equations": [
+      { "label": "Regularización de crestas", "latex": "E_{\\mathrm{ridges}} = \\iint 2n\\sqrt{G}\\left[\\tfrac{h}{8}\\mathcal{A}(g-G)^2 + \\tfrac{h^3}{24}\\mathcal{A}k^2\\right]du\\,ds" },
+      { "label": "Energía de nervaduras", "latex": "E_V = \\frac{B}{2}\\int k^2\\,ds,\\quad B = \\frac{\\pi r_0^4 Y_V}{4}" },
+      { "label": "Óptimo energético", "latex": "n^* \\in \\{4, 5, 6\\}\\quad (\\tilde{h}/\\tilde{r}_0 \\simeq 2)" }
+    ]
+  },
+  {
+    "id": 4,
+    "roman": "IV",
+    "module": "huang_liu",
+    "shortName": "Orquídea",
+    "title": "Danza en Hélice de la Orquídea",
+    "species": "Dendrobium helix & Prosthechea",
+    "phenomenon": "Cinta parabólica (n=2): transición torsión → hélice",
+    "citation": "Huang et al. (2018), PNAS & Liu, Li & Liu (2025)",
+    "accentColor": "#f08db8",
+    "sealColor": "#b83b72",
+    "treePosition": { "y": 2.15, "angle": 3.92, "radius": 2.18 },
+    "letterGreeting": "Querida Sofía,",
+    "letterBody": [
+      "Una cinta vegetal completamente plana guarda en su interior una coreografía oculta. Cuando sus bordes crecen siguiendo una parábola y superan el umbral preciso ξ* = 5η², primero gira sobre sí misma en una torsión perfecta y, apenas un paso más allá, su propio eje se eleva bailando en una hélice tridimensional.",
+      "Ojalá el próximo año sea como esta orquídea: lleno de giros felices, nuevos horizontes y esa elegancia natural que nace cuando te atreves a dar el siguiente paso."
+    ],
+    "letterClosing": "Que la magia gire siempre a tu favor.",
+    "equations": [
+      { "label": "Perfil parabólico (n=2)", "latex": "\\varepsilon_g(y) = \\beta\\left(\\frac{y}{W}\\right)^2,\\quad G_{33} = 1 + \\xi\\left(\\frac{2X_2}{a}\\right)^2" },
+      { "label": "Umbral de torsión", "latex": "\\xi^* = 5\\eta^2,\\quad \\hat{K}_3 = \\pm 2\\sqrt{2}\\sqrt{\\xi - 5\\eta^2}" },
+      { "label": "Tasa geométrica", "latex": "\\alpha = \\frac{\\sqrt{2\\beta + \\beta^2}}{W},\\quad \\eta = \\frac{h}{a}" }
+    ]
+  },
+  {
+    "id": 5,
+    "roman": "V",
+    "module": "kitazawa2015",
+    "shortName": "Filotaxis 4/5",
+    "title": "La Estrella de Cinco Pétalos",
+    "species": "Silene coeli-rosa (Verticilos 4 y 5)",
+    "phenomenon": "Iniciación secuencial con decaimiento temporal α > 0",
+    "citation": "Kitazawa & Fujimoto (2015), PLOS Comput. Biol. 11(5): e1004145",
+    "accentColor": "#ff9eaa",
+    "sealColor": "#c93855",
+    "treePosition": { "y": 3.35, "angle": 4.95, "radius": 1.66 },
+    "letterGreeting": "Querida Sofía,",
+    "letterBody": [
+      "¿Por qué tantas flores del mundo eligen abrirse como pequeñas estrellas de cuatro o cinco puntas? Porque cada nuevo pétalo nace en el lugar más libre y, al ir olvidando suavemente la huella de los más antiguos (α > 0), crea una barrera invisible que ordena el tiempo en simetría perfecta.",
+      "En esta Navidad, deseo que cada instante encuentre su lugar luminoso en tu historia, dejando atrás lo que ya cumplió su ciclo para dar paso a una nueva estrella de cinco puntas."
+    ],
+    "letterClosing": "Brilla con toda tu simetría esta Navidad.",
+    "equations": [
+      { "label": "Inhibición de iniciación", "latex": "U_{\\mathrm{ini}}(\\theta) = \\sum_{j=1}^{i-1} e^{-\\alpha(i-j-1)}\\,e^{-d_{ij}/\\lambda_{\\mathrm{ini}}}" },
+      { "label": "Repulsión mutua", "latex": "U_{g,k}(r,\\theta) = \\sum_{j\\neq k} e^{-d_{kj}/\\lambda_g}" },
+      { "label": "Control adimensional", "latex": "G^{-1} = \\frac{R_0}{V\\tau},\\quad \\alpha = 0 \\Rightarrow 4,\\; \\alpha > 0 \\Rightarrow 5" }
+    ]
+  },
+  {
+    "id": 6,
+    "roman": "VI",
+    "module": "lugo2023",
+    "shortName": "Hibisco",
+    "title": "Destellos Secretos del Hibisco",
+    "species": "Hibiscus trionum",
+    "phenomenon": "Nano-estrías cuticulares por pandeo e iridiscencia",
+    "citation": "Lugo et al. (2023), J. R. Soc. Interface 20: 20230001",
+    "accentColor": "#7ee8fa",
+    "sealColor": "#4564c9",
+    "treePosition": { "y": 1.55, "angle": 5.75, "radius": 2.42 },
+    "letterGreeting": "Querida Sofía,",
+    "letterBody": [
+      "A simple vista, el corazón del Hibiscus trionum es de un púrpura nocturno profundo; pero basta girar la mirada bajo la luz para descubrir destellos azules y tornasolados. No hay pintura mágica allí: son arrugas diminutas en su cutícula —nacidas del pandeo elástico— que difractan la luz como un prisma viviente.",
+      "Que nunca pierdas la curiosidad de mirar las cosas desde otro ángulo: siempre hay iridiscencias escondidas en los detalles cotidianos esperando a quien sabe observarlas con el corazón."
+    ],
+    "letterClosing": "¡Feliz Navidad, Sofía! Que tu año destelle en mil colores.",
+    "equations": [
+      { "label": "Longitud de onda crítica", "latex": "\\lambda_c = \\gamma_1 h R^{1/3},\\quad R = \\frac{E_f}{E_s}" },
+      { "label": "Deformación crítica", "latex": "\\varepsilon_c = \\gamma_2 R^{-2/3}" },
+      { "label": "Difracción óptica", "latex": "m\\lambda_{\\mathrm{opt}} = \\lambda_c\\left(\\sin\\theta_i + \\sin\\theta_r\\right)" }
+    ]
+  }
+]

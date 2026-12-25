@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Navidad para Sofía · Jardín de Morfoelasticidad</title>
+
+  <!-- Tipografías elegantes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- KaTeX para renderizar ecuaciones físicas con nitidez -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    crossorigin="anonymous"
+  />
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    crossorigin="anonymous"
+  ></script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Import Map para Three.js vía CDN (ES Modules) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Escena 3D principal del Árbol de Navidad -->
+  <div id="scene-container">
+    <canvas id="tree-canvas"></canvas>
+  </div>
+
+  <!-- Encabezado flotante -->
+  <header class="top-header">
+    <div class="brand-crest">
+      <span class="crest-star" aria-hidden="true">✦</span>
+      <div>
+        <h1>Navidad para Sofía</h1>
+        <p class="subtitle">Seis cartas botánicas de morfoelasticidad</p>
+      </div>
+    </div>
+
+    <div class="scene-actions">
+      <button id="btn-toggle-snow" class="icon-btn active" title="Alternar nieve">
+        <span aria-hidden="true">❄</span>
+        <span>Nieve</span>
+      </button>
+      <button id="btn-toggle-rotate" class="icon-btn active" title="Rotación suave del árbol">
+        <span aria-hidden="true">↻</span>
+        <span>Girar</span>
+      </button>
+      <button id="btn-reset-camera" class="icon-btn" title="Centrar árbol">
+        <span aria-hidden="true">⌖</span>
+        <span>Centrar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Indicación sutil -->
+  <div class="floating-hint" id="floating-hint">
+    Haz clic en cualquiera de las <strong>6 cartas luminosas</strong> del árbol o selecciónala abajo
+  </div>
+
+  <!-- Tooltip dinámico al pasar el cursor sobre una carta 3D -->
+  <div id="card-tooltip" class="card-tooltip hidden" role="status" aria-live="polite">
+    <span class="tooltip-roman" id="tooltip-roman">I</span>
+    <div class="tooltip-info">
+      <strong id="tooltip-title">Carta</strong>
+      <small id="tooltip-species">Especie</small>
+    </div>
+  </div>
+
+  <!-- Barra inferior de selección rápida de las 6 cartas -->
+  <nav class="card-dock" id="card-dock" aria-label="Selector de las 6 cartas navideñas"></nav>
+
+  <!-- Panel modal elegante de Carta Navideña + Simulación 3D de Morfoelasticidad -->
+  <div id="card-modal" class="card-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+
+    <article class="modal-sheet">
+      <!-- Barra superior del panel -->
+      <div class="modal-topbar">
+        <div class="modal-identity">
+          <span class="wax-seal" id="modal-seal">I</span>
+          <div>
+            <span class="modal-kicker" id="modal-kicker">Carta I de VI · Morfoelasticidad</span>
+            <h2 id="modal-title">Título de la Carta</h2>
+          </div>
+        </div>
+
+        <div class="modal-nav-controls">
+          <button id="btn-prev-card" class="nav-circle-btn" title="Carta anterior" aria-label="Carta anterior">‹</button>
+          <button id="btn-next-card" class="nav-circle-btn" title="Carta siguiente" aria-label="Carta siguiente">›</button>
+          <button id="btn-close-modal" class="close-btn" title="Volver al árbol (Esc)" aria-label="Cerrar carta">✕</button>
+        </div>
+      </div>
+
+      <!-- Contenido en dos columnas: Izquierda = Carta y Ecuaciones | Derecha = Flor 3D Interactiva -->
+      <div class="modal-grid">
+        <!-- Columna izquierda: Mensaje navideño + Fundamento físico -->
+        <section class="letter-column">
+          <div class="letter-paper">
+            <div class="letter-ornament" aria-hidden="true">❄ ✦ ❄</div>
+            <p class="letter-greeting" id="letter-greeting">Querida Sofía,</p>
+            <div class="letter-body" id="letter-body"></div>
+            <p class="letter-closing" id="letter-closing"></p>
+          </div>
+
+          <div class="physics-card">
+            <div class="physics-header">
+              <div>
+                <span class="species-tag" id="modal-species">Especie</span>
+                <p class="phenomenon-text" id="modal-phenomenon">Fenómeno físico</p>
+              </div>
+            </div>
+            <p class="citation-text" id="modal-citation">Referencia</p>
+
+            <div class="equations-list" id="modal-equations"></div>
+
+            <div class="telemetry-grid" id="modal-telemetry"></div>
+          </div>
+        </section>
+
+        <!-- Columna derecha: Visor 3D morfoelástico + Controles de parámetros físicos -->
+        <section class="sim-column">
+          <div class="flower-stage">
+            <canvas id="flower-canvas"></canvas>
+
+            <div class="stage-overlay-top">
+              <span class="regime-pill" id="regime-pill">Régimen físico</span>
+              <div class="stage-mini-actions">
+                <button id="btn-anim-morpho" class="stage-btn active" title="Animar morfogénesis">
+                  <span id="anim-icon">⏸</span> <span id="anim-label">Animando</span>
+                </button>
+                <button id="btn-reset-params" class="stage-btn" title="Restaurar parámetros físicos por defecto">
+                  ↺ Reiniciar
+                </button>
+              </div>
+            </div>
+
+            <div class="stage-hint">Arrastra para rotar · Rueda para acercar</div>
+          </div>
+
+          <div class="controls-panel">
+            <div class="controls-header">
+              <h3>Parámetros Físicos del Modelo</h3>
+              <div class="preset-pills" id="preset-pills"></div>
+            </div>
+            <div class="sliders-grid" id="sliders-grid"></div>
+          </div>
+        </section>
+      </div>
+    </article>
+  </div>
+
+  <!-- Punto de entrada principal -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
