@@ -187,6 +187,7 @@ export function generateMorphoRibbon(params = PARAMS, options = {}) {
   const p = { ...PARAMS, ...params };
   const state = solveRibbonState(p);
   const petalTaper = options.petalTaper !== undefined ? options.petalTaper : true;
+  const centerAtOrigin = options.centerAtOrigin !== undefined ? options.centerAtOrigin : true;
 
   const a = state.a;
   const l0 = a * p.lengthOverWidth;
@@ -263,16 +264,19 @@ export function generateMorphoRibbon(params = PARAMS, options = {}) {
     }
   }
 
-  // Centrar la cinta verticalmente para un encuadre 3D elegante
+  // Centrar la cinta verticalmente si centerAtOrigin es true;
+  // si es false, mantenerla anclada en su base (0,0,0) para formar una flor de orquídea
   let cx = 0, cy = 0, cz = 0;
-  for (let i = 0; i <= nL; i++) {
-    cx += centerline[i][0];
-    cy += centerline[i][1];
-    cz += centerline[i][2];
+  if (centerAtOrigin) {
+    for (let i = 0; i <= nL; i++) {
+      cx += centerline[i][0];
+      cy += centerline[i][1];
+      cz += centerline[i][2];
+    }
+    cx /= (nL + 1);
+    cy /= (nL + 1);
+    cz /= (nL + 1);
   }
-  cx /= (nL + 1);
-  cy /= (nL + 1);
-  cz /= (nL + 1);
 
   const numVerts = (nL + 1) * (nW + 1);
   const positions = new Float32Array(numVerts * 3);

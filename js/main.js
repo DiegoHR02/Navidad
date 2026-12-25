@@ -1,19 +1,18 @@
 /**
  * ============================================================================
- * main.js — Escena 3D del Árbol de Navidad, Luces, Adornos y 6 Cartas
+ * main.js — Escena 3D Mobile-First del Árbol de Navidad y las 6 Cartas (v2)
  * ============================================================================
- * Renderiza el árbol de Navidad interactivo con Three.js (ES Modules vía CDN),
- * nieve cayendo, luces parpadeantes en espiral, estrella luminosa y 6 cartas
- * navideñas clickeables que abren los modelos de morfoelasticidad.
+ * - Nieve y rotación suave del árbol siempre activas (sin botones técnicos).
+ * - Optimizado para pantallas táctiles: tarjetas ligeramente más grandes con
+ *   hitbox generoso, encuadre adaptable a pantalla vertical y pausa de render
+ *   del árbol mientras una carta está abierta para máxima fluidez en celular.
+ * - Incluye la pestaña discreta colapsable de Referencias APA 7 al pie.
  */
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CardModalController } from './cards.js';
 
-/**
- * Crea una textura circular suave (radial glow / copo de nieve) en un canvas 2D.
- */
 function createGlowTexture(innerColor = 'rgba(255,255,255,1)', outerColor = 'rgba(255,255,255,0)') {
   const size = 128;
   const canvas = document.createElement('canvas');
@@ -32,8 +31,7 @@ function createGlowTexture(innerColor = 'rgba(255,255,255,1)', outerColor = 'rgb
 }
 
 /**
- * Genera la textura frontal artesanal de cada Carta Navideña 3D
- * (pergamino crema, marco dorado, solapa de sobre y sello de lacre con número romano).
+ * Textura artesanal para cada Carta Navideña 3D colgando en el árbol.
  */
 function createCardFrontTexture(card) {
   const w = 256;
@@ -43,35 +41,33 @@ function createCardFrontTexture(card) {
   canvas.height = h;
   const ctx = canvas.getContext('2d');
 
-  // Fondo pergamino cálido
   const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, '#fff9ec');
-  bg.addColorStop(1, '#ecd9b5');
+  bg.addColorStop(0, '#fffaf0');
+  bg.addColorStop(1, '#eddab6');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Marco doble dorado
   ctx.strokeStyle = '#c89b44';
   ctx.lineWidth = 5;
   ctx.strokeRect(8, 8, w - 16, h - 16);
   ctx.lineWidth = 1.5;
   ctx.strokeRect(16, 16, w - 32, h - 32);
 
-  // Líneas de solapa de sobre navideño
+  // Solapa del sobre
   ctx.strokeStyle = 'rgba(164, 120, 52, 0.45)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(16, 16);
-  ctx.lineTo(w / 2, h * 0.56);
+  ctx.lineTo(w / 2, h * 0.55);
   ctx.lineTo(w - 16, 16);
   ctx.stroke();
 
-  // Sello de lacre en el centro
+  // Sello de lacre
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.35)';
   ctx.shadowBlur = 8;
   ctx.beginPath();
-  ctx.arc(w / 2, h * 0.56, 26, 0, Math.PI * 2);
+  ctx.arc(w / 2, h * 0.55, 28, 0, Math.PI * 2);
   ctx.fillStyle = card.sealColor || '#b5343c';
   ctx.fill();
   ctx.restore();
@@ -79,20 +75,18 @@ function createCardFrontTexture(card) {
   ctx.strokeStyle = 'rgba(255, 240, 210, 0.55)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(w / 2, h * 0.56, 21, 0, Math.PI * 2);
+  ctx.arc(w / 2, h * 0.55, 22, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Número romano sobre el sello
   ctx.fillStyle = '#fff9ee';
-  ctx.font = 'bold 24px Georgia, serif';
+  ctx.font = 'bold 25px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(card.roman, w / 2, h * 0.57);
+  ctx.fillText(card.roman, w / 2, h * 0.56);
 
-  // Nombre corto de la flor abajo
   ctx.fillStyle = '#5c3c1e';
-  ctx.font = 'italic 600 18px Georgia, serif';
-  ctx.fillText(card.shortName, w / 2, h - 30);
+  ctx.font = 'italic 600 19px Georgia, serif';
+  ctx.fillText(card.shortName, w / 2, h - 28);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -101,9 +95,9 @@ function createCardFrontTexture(card) {
 }
 
 /**
- * Construye una capa de follaje de pino esculpida con ondulaciones orgánicas en las ramas.
+ * Follaje de pino esculpido con ondulaciones orgánicas.
  */
-function createPineTierGeometry(radius, height, radialSegs = 36, heightSegs = 8) {
+function createPineTierGeometry(radius, height, radialSegs = 32, heightSegs = 7) {
   const geom = new THREE.ConeGeometry(radius, height, radialSegs, heightSegs, false);
   const pos = geom.attributes.position;
   const colors = new Float32Array(pos.count * 3);
@@ -115,9 +109,8 @@ function createPineTierGeometry(radius, height, radialSegs = 36, heightSegs = 8)
 
     const r = Math.hypot(x, z);
     const angle = Math.atan2(z, x);
-    const hNorm = (y + height / 2) / height; // 0 en base, 1 en punta
+    const hNorm = (y + height / 2) / height;
 
-    // Esculpir ramas colgantes onduladas en el borde inferior
     if (r > 0.01) {
       const boughWave = 1 + 0.11 * Math.sin(angle * 9 + height * 4) * (1 - hNorm * 0.65);
       const fineNeedle = 1 + 0.035 * Math.cos(angle * 23 - hNorm * 6);
@@ -128,7 +121,6 @@ function createPineTierGeometry(radius, height, radialSegs = 36, heightSegs = 8)
       pos.setXYZ(i, x, y, z);
     }
 
-    // Gradiente cromático de pino invernal: verde abeto profundo en interior -> toques escarchados en puntas
     const frost = Math.pow(1 - hNorm, 2.2) * (0.4 + 0.6 * Math.max(0, Math.sin(angle * 9 + height * 4)));
     colors[i * 3] = 0.05 + 0.14 * frost;
     colors[i * 3 + 1] = 0.21 + 0.16 * (1 - hNorm * 0.35) + 0.12 * frost;
@@ -140,9 +132,6 @@ function createPineTierGeometry(radius, height, radialSegs = 36, heightSegs = 8)
   return geom;
 }
 
-/**
- * Construye la estrella dorada de 5 puntas en la cima del árbol.
- */
 function createStarTopperMesh(glowTex) {
   const group = new THREE.Group();
 
@@ -176,24 +165,21 @@ function createStarTopperMesh(glowTex) {
     metalness: 0.85,
   });
 
-  const starMesh = new THREE.Mesh(extrudeGeom, starMat);
-  group.add(starMesh);
+  group.add(new THREE.Mesh(extrudeGeom, starMat));
 
-  // Halo luminoso suave
   const halo = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: glowTex,
       color: 0xffd570,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.74,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     })
   );
-  halo.scale.set(2.1, 2.1, 1);
+  halo.scale.set(2.15, 2.15, 1);
   group.add(halo);
 
-  // Luz puntual cálida desde la estrella
   const starLight = new THREE.PointLight(0xffcf6e, 2.8, 12, 1.5);
   group.add(starLight);
 
@@ -202,8 +188,45 @@ function createStarTopperMesh(glowTex) {
 }
 
 /**
- * Inicializa la aplicación completa.
+ * Configura la pestaña discreta colapsable de Referencias APA 7 al pie de la página.
  */
+function setupApaFooter() {
+  const toggleBtn = document.getElementById('btn-apa-toggle');
+  const closeBtn = document.getElementById('btn-apa-close');
+  const drawer = document.getElementById('apa-drawer');
+  if (!toggleBtn || !drawer) return { close: () => {} };
+
+  const setOpen = (open) => {
+    drawer.classList.toggle('hidden', !open);
+    toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+
+  toggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isCurrentlyOpen = toggleBtn.getAttribute('aria-expanded') === 'true';
+    setOpen(!isCurrentlyOpen);
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => setOpen(false));
+  }
+
+  document.addEventListener('click', (e) => {
+    if (drawer.classList.contains('hidden')) return;
+    if (!drawer.contains(e.target) && !toggleBtn.contains(e.target)) {
+      setOpen(false);
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !drawer.classList.contains('hidden')) {
+      setOpen(false);
+    }
+  });
+
+  return { close: () => setOpen(false) };
+}
+
 async function init() {
   const res = await fetch('assets/data/cards.json');
   if (!res.ok) {
@@ -211,56 +234,61 @@ async function init() {
   }
   const cardsData = await res.json();
 
+  const isMobile = window.innerWidth < 768;
   const canvas = document.getElementById('tree-canvas');
   const tooltip = document.getElementById('card-tooltip');
   const tooltipRoman = document.getElementById('tooltip-roman');
   const tooltipTitle = document.getElementById('tooltip-title');
-  const tooltipSpecies = document.getElementById('tooltip-species');
+  const tooltipFlower = document.getElementById('tooltip-flower');
   const dockEl = document.getElementById('card-dock');
   const floatingHint = document.getElementById('floating-hint');
 
-  const btnSnow = document.getElementById('btn-toggle-snow');
-  const btnRotate = document.getElementById('btn-toggle-rotate');
-  const btnResetCam = document.getElementById('btn-reset-camera');
+  const apaFooter = setupApaFooter();
 
-  // --- Configurar Renderer, Escena y Cámara ---
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  // --- Renderer, Escena y Cámara adaptable a celular vertical y laptop ---
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    powerPreference: 'high-performance',
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.75 : 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMappingExposure = 1.14;
+  renderer.shadowMap.enabled = !isMobile;
+  if (!isMobile) {
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  }
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x06101f, 0.036);
+  scene.fog = new THREE.FogExp2(0x06101f, 0.034);
 
-  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 120);
-  const DEFAULT_CAM_POS = new THREE.Vector3(0.0, 3.65, 10.6);
-  const DEFAULT_TARGET = new THREE.Vector3(0.0, 2.75, 0.0);
-  camera.position.copy(DEFAULT_CAM_POS);
+  const aspect = window.innerWidth / window.innerHeight;
+  const camera = new THREE.PerspectiveCamera(aspect < 0.85 ? 50 : 45, aspect, 0.1, 120);
+  const initialZ = aspect < 0.85 ? 12.6 : 10.6;
+  camera.position.set(0.0, 3.65, initialZ);
 
   const controls = new OrbitControls(camera, canvas);
-  controls.target.copy(DEFAULT_TARGET);
+  controls.target.set(0.0, 2.85, 0.0);
   controls.enableDamping = true;
   controls.dampingFactor = 0.055;
-  controls.minDistance = 5.0;
+  controls.enablePan = false;
+  controls.minDistance = 5.2;
   controls.maxDistance = 18.5;
   controls.minPolarAngle = 0.25;
   controls.maxPolarAngle = Math.PI * 0.49;
   controls.autoRotate = true;
-  controls.autoRotateSpeed = 0.55;
+  controls.autoRotateSpeed = 0.52;
 
-  // --- Iluminación nocturna cálida y festiva ---
-  const ambient = new THREE.HemisphereLight(0x8bb6f0, 0x162238, 0.72);
-  scene.add(ambient);
+  // --- Iluminación nocturna cálida ---
+  scene.add(new THREE.HemisphereLight(0x8bb6f0, 0x162238, 0.78));
 
   const moonLight = new THREE.DirectionalLight(0xcde2ff, 1.05);
   moonLight.position.set(-7, 11, 6);
-  moonLight.castShadow = true;
-  moonLight.shadow.mapSize.set(1024, 1024);
-  moonLight.shadow.camera.near = 1;
-  moonLight.shadow.camera.far = 30;
+  if (!isMobile) {
+    moonLight.castShadow = true;
+    moonLight.shadow.mapSize.set(1024, 1024);
+  }
   scene.add(moonLight);
 
   const warmFill = new THREE.PointLight(0xffbe6b, 2.4, 16, 1.4);
@@ -276,41 +304,33 @@ async function init() {
 
   // --- Suelo nevado ---
   const snowGround = new THREE.Mesh(
-    new THREE.CircleGeometry(28, 64),
-    new THREE.MeshStandardMaterial({
-      color: 0xdbe8f8,
-      roughness: 0.88,
-      metalness: 0.04,
-    })
+    new THREE.CircleGeometry(28, 48),
+    new THREE.MeshStandardMaterial({ color: 0xdbe8f8, roughness: 0.88, metalness: 0.04 })
   );
   snowGround.rotation.x = -Math.PI / 2;
-  snowGround.receiveShadow = true;
+  snowGround.receiveShadow = !isMobile;
   scene.add(snowGround);
 
-  // Pequeño montículo de nieve bajo el árbol
   const snowMound = new THREE.Mesh(
-    new THREE.SphereGeometry(3.4, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.35),
+    new THREE.SphereGeometry(3.4, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.35),
     new THREE.MeshStandardMaterial({ color: 0xe6f0fb, roughness: 0.85 })
   );
   snowMound.scale.set(1, 0.16, 1);
   snowMound.position.y = -0.18;
-  snowMound.receiveShadow = true;
+  snowMound.receiveShadow = !isMobile;
   scene.add(snowMound);
 
-  // --- Grupo principal del Árbol de Navidad ---
+  // --- Árbol de Navidad ---
   const treeGroup = new THREE.Group();
   scene.add(treeGroup);
 
-  // Tronco
   const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.28, 0.42, 1.3, 14),
+    new THREE.CylinderGeometry(0.28, 0.42, 1.3, 12),
     new THREE.MeshStandardMaterial({ color: 0x4a2e1b, roughness: 0.92 })
   );
   trunk.position.y = 0.55;
-  trunk.castShadow = true;
   treeGroup.add(trunk);
 
-  // 7 niveles de follaje esculpido
   const pineMat = new THREE.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.78,
@@ -328,38 +348,37 @@ async function init() {
   ];
 
   tiers.forEach((t, idx) => {
-    const geom = createPineTierGeometry(t.r, t.h, 38, 8);
+    const geom = createPineTierGeometry(t.r, t.h, isMobile ? 28 : 38, isMobile ? 6 : 8);
     const tierMesh = new THREE.Mesh(geom, pineMat);
     tierMesh.position.y = t.y;
     tierMesh.rotation.y = idx * 0.7;
-    tierMesh.castShadow = true;
-    tierMesh.receiveShadow = true;
+    if (!isMobile) {
+      tierMesh.castShadow = true;
+      tierMesh.receiveShadow = true;
+    }
     treeGroup.add(tierMesh);
   });
 
-  // Estrella dorada en la cima
   const starTopper = createStarTopperMesh(glowTex);
   treeGroup.add(starTopper.group);
 
-  // --- Guirnalda dorada y luces navideñas en espiral ---
+  // --- Guirnalda dorada y luces navideñas ---
   const treeRadiusAtY = (y) => {
     const t = Math.max(0, Math.min(1, (y - 0.85) / 5.1));
     return 2.45 * (1 - t * 0.88) + 0.14;
   };
 
-  // Guirnalda fina brillante
   const garlandPts = [];
-  const garlandTurns = 5.5;
-  for (let i = 0; i <= 180; i++) {
-    const u = i / 180;
+  const garlandSteps = isMobile ? 120 : 170;
+  for (let i = 0; i <= garlandSteps; i++) {
+    const u = i / garlandSteps;
     const y = 1.05 + u * 4.75;
-    const angle = u * Math.PI * 2 * garlandTurns;
+    const angle = u * Math.PI * 2 * 5.5;
     const r = treeRadiusAtY(y) * 0.98;
     garlandPts.push(new THREE.Vector3(Math.cos(angle) * r, y, Math.sin(angle) * r));
   }
-  const garlandCurve = new THREE.CatmullRomCurve3(garlandPts);
   const garlandMesh = new THREE.Mesh(
-    new THREE.TubeGeometry(garlandCurve, 180, 0.022, 6, false),
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(garlandPts), garlandSteps, 0.022, 6, false),
     new THREE.MeshStandardMaterial({
       color: 0xe8c166,
       emissive: 0x5c3e08,
@@ -369,13 +388,13 @@ async function init() {
   );
   treeGroup.add(garlandMesh);
 
-  // 96 luces navideñas parpadeantes
   const lightPalette = [0xffe08a, 0xffa756, 0xff6b7a, 0x8be4ff, 0xfff3c9];
   const fairyLights = [];
-  const bulbGeom = new THREE.SphereGeometry(0.052, 10, 10);
+  const bulbCount = isMobile ? 72 : 96;
+  const bulbGeom = new THREE.SphereGeometry(0.052, 8, 8);
 
-  for (let i = 0; i < 96; i++) {
-    const u = i / 95;
+  for (let i = 0; i < bulbCount; i++) {
+    const u = i / (bulbCount - 1);
     const y = 1.0 + u * 4.85;
     const angle = u * Math.PI * 2 * 6.3 + 0.4;
     const r = treeRadiusAtY(y) * (0.97 + 0.05 * Math.sin(i * 1.9));
@@ -408,31 +427,29 @@ async function init() {
       mat,
       halo,
       phase: Math.random() * Math.PI * 2,
-      speed: 1.6 + Math.random() * 2.2,
+      speed: 1.6 + Math.random() * 2.1,
     });
   }
 
-  // --- Esferas / Adornos metálicos ---
+  // --- Adornos metálicos ---
   const baubleColors = [0xc92c3e, 0xe8ba5a, 0x2c6eb5, 0xd87c9b, 0xf2ece1, 0x2d8a61];
-  const baubleGeom = new THREE.SphereGeometry(0.135, 18, 16);
-  const capGeom = new THREE.CylinderGeometry(0.032, 0.038, 0.045, 8);
+  const baubleGeom = new THREE.SphereGeometry(0.135, 14, 12);
+  const capGeom = new THREE.CylinderGeometry(0.032, 0.038, 0.045, 7);
   const capMat = new THREE.MeshStandardMaterial({ color: 0xf0c97a, metalness: 0.9, roughness: 0.25 });
+  const baubleMats = baubleColors.map(
+    (c) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.78, roughness: 0.16 })
+  );
 
-  for (let i = 0; i < 44; i++) {
-    const u = (i + 0.5) / 44;
+  const baubleCount = isMobile ? 34 : 44;
+  for (let i = 0; i < baubleCount; i++) {
+    const u = (i + 0.5) / baubleCount;
     const y = 1.12 + u * 4.45;
-    const angle = i * 2.39996; // ángulo áureo para distribución armónica
+    const angle = i * 2.39996;
     const r = treeRadiusAtY(y) * 0.94;
 
-    const mat = new THREE.MeshStandardMaterial({
-      color: baubleColors[i % baubleColors.length],
-      metalness: 0.78,
-      roughness: 0.16,
-    });
-    const sphere = new THREE.Mesh(baubleGeom, mat);
+    const sphere = new THREE.Mesh(baubleGeom, baubleMats[i % baubleMats.length]);
     sphere.scale.setScalar(0.85 + 0.32 * (1 - u));
     sphere.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
-    sphere.castShadow = true;
 
     const cap = new THREE.Mesh(capGeom, capMat);
     cap.position.y = 0.14;
@@ -455,23 +472,28 @@ async function init() {
       new THREE.BoxGeometry(g.w, g.h, g.d),
       new THREE.MeshStandardMaterial({ color: g.box, roughness: 0.55, metalness: 0.12 })
     );
-    boxMesh.castShadow = true;
-    boxMesh.receiveShadow = true;
     giftGroup.add(boxMesh);
 
     const ribMat = new THREE.MeshStandardMaterial({ color: g.ribbon, roughness: 0.3, metalness: 0.55 });
-    const rib1 = new THREE.Mesh(new THREE.BoxGeometry(g.w + 0.02, g.h + 0.02, 0.09), ribMat);
-    const rib2 = new THREE.Mesh(new THREE.BoxGeometry(0.09, g.h + 0.02, g.d + 0.02), ribMat);
-    giftGroup.add(rib1, rib2);
+    giftGroup.add(
+      new THREE.Mesh(new THREE.BoxGeometry(g.w + 0.02, g.h + 0.02, 0.09), ribMat),
+      new THREE.Mesh(new THREE.BoxGeometry(0.09, g.h + 0.02, g.d + 0.02), ribMat)
+    );
 
     giftGroup.position.set(g.x, g.h / 2 + 0.02, g.z);
     giftGroup.rotation.y = g.rot;
     treeGroup.add(giftGroup);
   });
 
-  // --- 6 Cartas Navideñas 3D Interactivas colgando del árbol ---
-  const interactiveCardMeshes = [];
+  // --- 6 Cartas Navideñas 3D más cómodas de tocar en pantalla táctil ---
+  const hitTargets = [];
   const cardHolders = [];
+  const cardGeom = new THREE.BoxGeometry(0.78, 0.55, 0.042);
+  const hitBoxGeom = new THREE.BoxGeometry(1.08, 0.82, 0.3);
+  const hitBoxMat = new THREE.MeshBasicMaterial({ visible: false });
+  const edgeMat = new THREE.MeshStandardMaterial({ color: 0xd9b366, metalness: 0.72, roughness: 0.28 });
+  const cordGeom = new THREE.CylinderGeometry(0.009, 0.009, 0.38, 6);
+  const cordMat = new THREE.MeshStandardMaterial({ color: 0xf0c97a, metalness: 0.85, roughness: 0.2 });
 
   cardsData.forEach((card, index) => {
     const holder = new THREE.Group();
@@ -479,58 +501,45 @@ async function init() {
     const x = Math.cos(angle) * radius;
     const z = Math.sin(angle) * radius;
     holder.position.set(x, y, z);
-
-    // Orientar la carta mirando ligeramente hacia afuera del árbol
     holder.lookAt(x * 2.2, y, z * 2.2);
 
-    // Cuerpo de la carta (sobre elegante con textura artesanal)
     const frontTex = createCardFrontTexture(card);
-    const edgeMat = new THREE.MeshStandardMaterial({
-      color: 0xd9b366,
-      metalness: 0.72,
-      roughness: 0.28,
-    });
     const faceMat = new THREE.MeshStandardMaterial({
       map: frontTex,
-      roughness: 0.42,
+      roughness: 0.4,
       metalness: 0.08,
       emissive: new THREE.Color(card.accentColor),
-      emissiveIntensity: 0.14,
+      emissiveIntensity: 0.16,
     });
 
-    const cardMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.64, 0.45, 0.036),
-      [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, faceMat]
-    );
-    cardMesh.userData = { cardIndex: index, card };
-    cardMesh.castShadow = true;
+    const cardMesh = new THREE.Mesh(cardGeom, [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, faceMat]);
     holder.add(cardMesh);
 
-    // Cordón dorado colgante hacia la rama
-    const cord = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.008, 0.008, 0.34, 6),
-      new THREE.MeshStandardMaterial({ color: 0xf0c97a, metalness: 0.85, roughness: 0.2 })
-    );
-    cord.position.y = 0.38;
+    // Hitbox invisible más amplio para tocar sin esfuerzo con el dedo en celular
+    const hitMesh = new THREE.Mesh(hitBoxGeom, hitBoxMat);
+    hitMesh.userData = { cardIndex: index, card };
+    holder.add(hitMesh);
+
+    const cord = new THREE.Mesh(cordGeom, cordMat);
+    cord.position.y = 0.44;
     holder.add(cord);
 
-    // Aura luminosa para que las 6 cartas destaquen mágicamente entre los adornos
     const aura = new THREE.Sprite(
       new THREE.SpriteMaterial({
         map: glowTex,
         color: new THREE.Color(card.accentColor),
         transparent: true,
-        opacity: 0.52,
+        opacity: 0.56,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       })
     );
-    aura.scale.set(1.22, 1.0, 1);
+    aura.scale.set(1.45, 1.18, 1);
     aura.position.z = -0.02;
     holder.add(aura);
 
     treeGroup.add(holder);
-    interactiveCardMeshes.push(cardMesh);
+    hitTargets.push(hitMesh);
     cardHolders.push({
       holder,
       cardMesh,
@@ -543,7 +552,7 @@ async function init() {
   });
 
   // --- Estrellas del cielo nocturno ---
-  const starCount = 420;
+  const starCount = isMobile ? 240 : 400;
   const starPos = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount; i++) {
     const theta = Math.random() * Math.PI * 2;
@@ -555,22 +564,23 @@ async function init() {
   }
   const skyStarsGeom = new THREE.BufferGeometry();
   skyStarsGeom.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-  const skyStars = new THREE.Points(
-    skyStarsGeom,
-    new THREE.PointsMaterial({
-      map: glowTex,
-      color: 0xfff3d6,
-      size: 0.52,
-      transparent: true,
-      opacity: 0.8,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    })
+  scene.add(
+    new THREE.Points(
+      skyStarsGeom,
+      new THREE.PointsMaterial({
+        map: glowTex,
+        color: 0xfff3d6,
+        size: 0.52,
+        transparent: true,
+        opacity: 0.78,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    )
   );
-  scene.add(skyStars);
 
-  // --- Nieve cayendo en 3D ---
-  const snowCount = 900;
+  // --- Nieve 3D siempre activa ---
+  const snowCount = isMobile ? 520 : 860;
   const snowPositions = new Float32Array(snowCount * 3);
   const snowSpeeds = new Float32Array(snowCount);
   const snowPhases = new Float32Array(snowCount);
@@ -578,11 +588,13 @@ async function init() {
     snowPositions[i * 3] = (Math.random() - 0.5) * 26;
     snowPositions[i * 3 + 1] = Math.random() * 14;
     snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 26;
-    snowSpeeds[i] = 0.55 + Math.random() * 0.95;
+    snowSpeeds[i] = 0.55 + Math.random() * 0.9;
     snowPhases[i] = Math.random() * Math.PI * 2;
   }
   const snowGeom = new THREE.BufferGeometry();
-  snowGeom.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
+  const snowAttr = new THREE.BufferAttribute(snowPositions, 3);
+  snowAttr.setUsage(THREE.DynamicDrawUsage);
+  snowGeom.setAttribute('position', snowAttr);
   const snowParticles = new THREE.Points(
     snowGeom,
     new THREE.PointsMaterial({
@@ -597,20 +609,19 @@ async function init() {
   );
   scene.add(snowParticles);
 
-  // --- Controlador del Modal de Cartas + Dock inferior ---
+  // --- Modal de Cartas + Dock inferior ---
   let modalOpen = false;
-  let snowEnabled = true;
-  let autoRotateEnabled = true;
   const dockButtons = new Map();
 
   const cardModal = new CardModalController(cardsData, {
     onOpenChange: (isOpen, activeId) => {
       modalOpen = isOpen;
-      controls.autoRotate = !isOpen && autoRotateEnabled;
+      controls.autoRotate = !isOpen;
       dockButtons.forEach((btn, id) => {
         btn.classList.toggle('active', isOpen && id === activeId);
       });
       if (isOpen) {
+        apaFooter.close();
         tooltip.classList.add('hidden');
         canvas.classList.remove('pointer-hover');
         floatingHint.style.opacity = '0';
@@ -622,7 +633,6 @@ async function init() {
     },
   });
 
-  // Poblar la barra inferior con las 6 cartas
   cardsData.forEach((card, index) => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -636,26 +646,7 @@ async function init() {
     dockButtons.set(card.id, btn);
   });
 
-  // Botones de la barra superior
-  btnSnow.addEventListener('click', () => {
-    snowEnabled = !snowEnabled;
-    snowParticles.visible = snowEnabled;
-    btnSnow.classList.toggle('active', snowEnabled);
-  });
-
-  btnRotate.addEventListener('click', () => {
-    autoRotateEnabled = !autoRotateEnabled;
-    controls.autoRotate = autoRotateEnabled && !modalOpen;
-    btnRotate.classList.toggle('active', autoRotateEnabled);
-  });
-
-  btnResetCam.addEventListener('click', () => {
-    camera.position.copy(DEFAULT_CAM_POS);
-    controls.target.copy(DEFAULT_TARGET);
-    controls.update();
-  });
-
-  // --- Raycasting para hover y click en las 6 cartas 3D ---
+  // --- Raycasting para mouse y pantalla táctil ---
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let hoveredIndex = -1;
@@ -668,10 +659,10 @@ async function init() {
   };
 
   canvas.addEventListener('pointermove', (event) => {
-    if (modalOpen) return;
+    if (modalOpen || event.pointerType === 'touch') return;
     updatePointer(event);
     raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObjects(interactiveCardMeshes, false);
+    const hits = raycaster.intersectObjects(hitTargets, false);
 
     if (hits.length > 0) {
       const { cardIndex, card } = hits[0].object.userData;
@@ -679,7 +670,7 @@ async function init() {
       canvas.classList.add('pointer-hover');
       tooltipRoman.textContent = card.roman;
       tooltipTitle.textContent = card.title;
-      tooltipSpecies.textContent = card.species;
+      tooltipFlower.textContent = card.shortName;
       tooltip.style.left = `${event.clientX}px`;
       tooltip.style.top = `${event.clientY}px`;
       tooltip.classList.remove('hidden');
@@ -697,11 +688,13 @@ async function init() {
   canvas.addEventListener('pointerup', (event) => {
     if (modalOpen) return;
     const dist = Math.hypot(event.clientX - pointerDownPos.x, event.clientY - pointerDownPos.y);
-    if (dist > 6) return; // Fue un arrastre de órbita, no un clic
+    // Tolerancia ligeramente mayor en táctil para que los toques se sientan naturales
+    const tapTolerance = event.pointerType === 'touch' ? 14 : 7;
+    if (dist > tapTolerance) return;
 
     updatePointer(event);
     raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObjects(interactiveCardMeshes, false);
+    const hits = raycaster.intersectObjects(hitTargets, false);
     if (hits.length > 0) {
       const { cardIndex } = hits[0].object.userData;
       cardModal.openByIndex(cardIndex);
@@ -709,20 +702,23 @@ async function init() {
   });
 
   window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+    const newAspect = window.innerWidth / window.innerHeight;
+    camera.fov = newAspect < 0.85 ? 50 : 45;
+    camera.aspect = newAspect;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  // --- Bucle principal de animación ---
+  // --- Bucle de animación (pausa render del árbol cuando el modal está abierto) ---
   const clock = new THREE.Clock();
 
   function animate() {
     requestAnimationFrame(animate);
     const dt = Math.min(0.05, clock.getDelta());
+    if (modalOpen) return;
+
     const t = clock.elapsedTime;
 
-    // Parpadeo suave de las luces navideñas
     for (let i = 0; i < fairyLights.length; i++) {
       const fl = fairyLights[i];
       const pulse = 0.65 + 0.35 * Math.sin(t * fl.speed + fl.phase);
@@ -730,37 +726,31 @@ async function init() {
       fl.halo.material.opacity = 0.28 + 0.36 * pulse;
     }
 
-    // Resplandor vivo de la estrella
     const starPulse = 1.0 + 0.08 * Math.sin(t * 2.4);
-    starTopper.halo.scale.set(2.1 * starPulse, 2.1 * starPulse, 1);
+    starTopper.halo.scale.set(2.15 * starPulse, 2.15 * starPulse, 1);
     starTopper.starLight.intensity = 2.5 + 0.45 * Math.sin(t * 2.4);
 
-    // Flotación suave y respuesta al hover de las 6 cartas 3D
     for (let i = 0; i < cardHolders.length; i++) {
       const item = cardHolders[i];
       const isHovered = i === hoveredIndex;
       item.holder.position.y = item.baseY + Math.sin(t * 1.45 + item.phase) * 0.045;
-      const targetScale = isHovered ? 1.24 : 1.0;
+      const targetScale = isHovered ? 1.2 : 1.0;
       item.baseScale += (targetScale - item.baseScale) * Math.min(1, dt * 10);
       item.cardMesh.scale.setScalar(item.baseScale);
-      item.faceMat.emissiveIntensity = isHovered ? 0.42 : 0.14 + 0.06 * Math.sin(t * 2.1 + item.phase);
-      item.aura.material.opacity = isHovered ? 0.88 : 0.44 + 0.12 * Math.sin(t * 2.1 + item.phase);
+      item.faceMat.emissiveIntensity = isHovered ? 0.42 : 0.16 + 0.06 * Math.sin(t * 2.1 + item.phase);
+      item.aura.material.opacity = isHovered ? 0.88 : 0.48 + 0.12 * Math.sin(t * 2.1 + item.phase);
     }
 
-    // Caída de nieve
-    if (snowEnabled) {
-      const posAttr = snowGeom.attributes.position;
-      for (let i = 0; i < snowCount; i++) {
-        let y = posAttr.getY(i) - snowSpeeds[i] * dt;
-        let x = posAttr.getX(i) + Math.sin(t * 0.8 + snowPhases[i]) * 0.18 * dt;
-        if (y < 0.05) {
-          y = 13.5;
-          x = (Math.random() - 0.5) * 26;
-        }
-        posAttr.setXY(i, x, y);
+    for (let i = 0; i < snowCount; i++) {
+      let y = snowAttr.getY(i) - snowSpeeds[i] * dt;
+      let x = snowAttr.getX(i) + Math.sin(t * 0.8 + snowPhases[i]) * 0.18 * dt;
+      if (y < 0.05) {
+        y = 13.5;
+        x = (Math.random() - 0.5) * 26;
       }
-      posAttr.needsUpdate = true;
+      snowAttr.setXY(i, x, y);
     }
+    snowAttr.needsUpdate = true;
 
     controls.update();
     renderer.render(scene, camera);

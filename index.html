@@ -2,28 +2,16 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Navidad para Sofía · Jardín de Morfoelasticidad</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Navidad para Sofía ❤️</title>
 
-  <!-- Tipografías elegantes -->
+  <!-- Tipografías cálidas y legibles -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-
-  <!-- KaTeX para renderizar ecuaciones físicas con nitidez -->
-  <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
-    crossorigin="anonymous"
-  />
-  <script
-    defer
-    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
-    crossorigin="anonymous"
-  ></script>
 
   <link rel="stylesheet" href="css/styles.css" />
 
@@ -43,60 +31,92 @@
     <canvas id="tree-canvas"></canvas>
   </div>
 
-  <!-- Encabezado flotante -->
+  <!-- Encabezado discreto y cálido -->
   <header class="top-header">
     <div class="brand-crest">
       <span class="crest-star" aria-hidden="true">✦</span>
       <div>
         <h1>Navidad para Sofía</h1>
-        <p class="subtitle">Seis cartas botánicas de morfoelasticidad</p>
+        <p class="subtitle">Seis cartas y seis flores para ti ❤️</p>
       </div>
-    </div>
-
-    <div class="scene-actions">
-      <button id="btn-toggle-snow" class="icon-btn active" title="Alternar nieve">
-        <span aria-hidden="true">❄</span>
-        <span>Nieve</span>
-      </button>
-      <button id="btn-toggle-rotate" class="icon-btn active" title="Rotación suave del árbol">
-        <span aria-hidden="true">↻</span>
-        <span>Girar</span>
-      </button>
-      <button id="btn-reset-camera" class="icon-btn" title="Centrar árbol">
-        <span aria-hidden="true">⌖</span>
-        <span>Centrar</span>
-      </button>
     </div>
   </header>
 
   <!-- Indicación sutil -->
   <div class="floating-hint" id="floating-hint">
-    Haz clic en cualquiera de las <strong>6 cartas luminosas</strong> del árbol o selecciónala abajo
+    Toca cualquiera de las <strong>6 cartas</strong> del árbol o elígelas abajo
   </div>
 
-  <!-- Tooltip dinámico al pasar el cursor sobre una carta 3D -->
+  <!-- Tooltip dinámico en laptop al pasar el cursor sobre una carta 3D -->
   <div id="card-tooltip" class="card-tooltip hidden" role="status" aria-live="polite">
     <span class="tooltip-roman" id="tooltip-roman">I</span>
     <div class="tooltip-info">
       <strong id="tooltip-title">Carta</strong>
-      <small id="tooltip-species">Especie</small>
+      <small id="tooltip-flower">Flor</small>
     </div>
   </div>
 
-  <!-- Barra inferior de selección rápida de las 6 cartas -->
-  <nav class="card-dock" id="card-dock" aria-label="Selector de las 6 cartas navideñas"></nav>
+  <!-- Zona inferior: Dock de las 6 cartas + Pestaña colapsable discreta de Referencias APA 7 -->
+  <div class="bottom-chrome">
+    <nav class="card-dock" id="card-dock" aria-label="Selector de las 6 cartas navideñas"></nav>
 
-  <!-- Panel modal elegante de Carta Navideña + Simulación 3D de Morfoelasticidad -->
+    <footer class="apa-footer" id="apa-footer">
+      <button
+        type="button"
+        id="btn-apa-toggle"
+        class="apa-toggle"
+        aria-expanded="false"
+        aria-controls="apa-drawer"
+      >
+        <span>Referencias APA 7 ❤️</span>
+        <span class="apa-chevron" aria-hidden="true">▴</span>
+      </button>
+
+      <div id="apa-drawer" class="apa-drawer hidden" role="region" aria-label="Referencias en formato APA 7">
+        <div class="apa-drawer-header">
+          <p class="apa-intro">
+            Siempre me estás molestando con que soy muy científico y que siempre me tienes que decir las cosas en APA 7, pues aquí está tu APA 7 ❤️
+          </p>
+          <button type="button" id="btn-apa-close" class="apa-close-btn" aria-label="Cerrar referencias">✕</button>
+        </div>
+
+        <ol class="apa-list">
+          <li>
+            Ben Amar, M., Müller, M. M., &amp; Trejo, M. (2012). Petal shapes of sympetalous flowers: The interplay between growth, geometry and elasticity. <em>New Journal of Physics</em>, <em>14</em>(8), 085014. https://doi.org/10.1088/1367-2630/14/8/085014
+          </li>
+          <li>
+            Goriely, A., &amp; Moulton, D. (2011). Morphoelasticity: A theory of elastic growth. En <em>Mathematical Institute Lecture Notes</em> (cap. 6, pp. 153–175). University of Oxford.
+          </li>
+          <li>
+            Huang, C., Wang, Z., Quinn, D., Suresh, S., &amp; Hsia, K. J. (2018). Differential growth and shape formation in plant organs. <em>Proceedings of the National Academy of Sciences</em>, <em>115</em>(49), 12359–12364. https://doi.org/10.1073/pnas.1811296115
+          </li>
+          <li>
+            Kitazawa, M. S., &amp; Fujimoto, K. (2015). A dynamical phyllotaxis model to determine floral organ number. <em>PLOS Computational Biology</em>, <em>11</em>(5), e1004145. https://doi.org/10.1371/journal.pcbi.1004145
+          </li>
+          <li>
+            Liang, H., &amp; Mahadevan, L. (2011). Growth, geometry, and mechanics of a blooming lily. <em>Proceedings of the National Academy of Sciences</em>, <em>108</em>(14), 5516–5521. https://doi.org/10.1073/pnas.1007808108
+          </li>
+          <li>
+            Liu, H., Li, M., &amp; Liu, D. (2025). <em>Morphoelastic ribbons: Differential growth-induced curvature and torsion</em> [Manuscrito]. Huazhong University of Science and Technology &amp; Southern University of Science and Technology.
+          </li>
+          <li>
+            Lugo, C. A., Airoldi, C., Chen, C., Crosby, A. J., &amp; Glover, B. J. (2023). Morphoelastic modelling of pattern development in the petal epidermal cell cuticle. <em>Journal of the Royal Society Interface</em>, <em>20</em>(203), 20230001. https://doi.org/10.1098/rsif.2023.0001
+          </li>
+        </ol>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Panel modal íntimo: Flor 3D viva + Carta navideña -->
   <div id="card-modal" class="card-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-backdrop" id="modal-backdrop"></div>
 
     <article class="modal-sheet">
-      <!-- Barra superior del panel -->
       <div class="modal-topbar">
         <div class="modal-identity">
           <span class="wax-seal" id="modal-seal">I</span>
-          <div>
-            <span class="modal-kicker" id="modal-kicker">Carta I de VI · Morfoelasticidad</span>
+          <div class="modal-title-wrap">
+            <span class="modal-kicker" id="modal-kicker">Carta I de VI</span>
             <h2 id="modal-title">Título de la Carta</h2>
           </div>
         </div>
@@ -104,62 +124,24 @@
         <div class="modal-nav-controls">
           <button id="btn-prev-card" class="nav-circle-btn" title="Carta anterior" aria-label="Carta anterior">‹</button>
           <button id="btn-next-card" class="nav-circle-btn" title="Carta siguiente" aria-label="Carta siguiente">›</button>
-          <button id="btn-close-modal" class="close-btn" title="Volver al árbol (Esc)" aria-label="Cerrar carta">✕</button>
+          <button id="btn-close-modal" class="close-btn" title="Volver al árbol" aria-label="Cerrar carta">✕</button>
         </div>
       </div>
 
-      <!-- Contenido en dos columnas: Izquierda = Carta y Ecuaciones | Derecha = Flor 3D Interactiva -->
-      <div class="modal-grid">
-        <!-- Columna izquierda: Mensaje navideño + Fundamento físico -->
+      <div class="modal-content">
+        <!-- Escenario limpio de la flor 3D animándose continuamente -->
+        <section class="flower-stage" aria-label="Flor 3D interactiva">
+          <canvas id="flower-canvas"></canvas>
+          <div class="stage-hint">Arrastra para girar la flor</div>
+        </section>
+
+        <!-- Carta navideña cálida y natural -->
         <section class="letter-column">
           <div class="letter-paper">
-            <div class="letter-ornament" aria-hidden="true">❄ ✦ ❄</div>
+            <div class="letter-divider" aria-hidden="true"><span>✦</span></div>
             <p class="letter-greeting" id="letter-greeting">Querida Sofía,</p>
             <div class="letter-body" id="letter-body"></div>
             <p class="letter-closing" id="letter-closing"></p>
-          </div>
-
-          <div class="physics-card">
-            <div class="physics-header">
-              <div>
-                <span class="species-tag" id="modal-species">Especie</span>
-                <p class="phenomenon-text" id="modal-phenomenon">Fenómeno físico</p>
-              </div>
-            </div>
-            <p class="citation-text" id="modal-citation">Referencia</p>
-
-            <div class="equations-list" id="modal-equations"></div>
-
-            <div class="telemetry-grid" id="modal-telemetry"></div>
-          </div>
-        </section>
-
-        <!-- Columna derecha: Visor 3D morfoelástico + Controles de parámetros físicos -->
-        <section class="sim-column">
-          <div class="flower-stage">
-            <canvas id="flower-canvas"></canvas>
-
-            <div class="stage-overlay-top">
-              <span class="regime-pill" id="regime-pill">Régimen físico</span>
-              <div class="stage-mini-actions">
-                <button id="btn-anim-morpho" class="stage-btn active" title="Animar morfogénesis">
-                  <span id="anim-icon">⏸</span> <span id="anim-label">Animando</span>
-                </button>
-                <button id="btn-reset-params" class="stage-btn" title="Restaurar parámetros físicos por defecto">
-                  ↺ Reiniciar
-                </button>
-              </div>
-            </div>
-
-            <div class="stage-hint">Arrastra para rotar · Rueda para acercar</div>
-          </div>
-
-          <div class="controls-panel">
-            <div class="controls-header">
-              <h3>Parámetros Físicos del Modelo</h3>
-              <div class="preset-pills" id="preset-pills"></div>
-            </div>
-            <div class="sliders-grid" id="sliders-grid"></div>
           </div>
         </section>
       </div>
